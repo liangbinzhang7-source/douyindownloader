@@ -1,0 +1,62 @@
+// Prisma schema for Douyin/TikTok Downloader
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:../data/downloader.db"
+}
+
+// 下载记录
+model DownloadRecord {
+  id          String   @id @default(uuid())
+  workId      String   @unique @map("work_id")
+  title       String
+  author      String
+  downloadUrl String   @map("download_url")
+  filePath    String?  @map("file_path")
+  fileSize    Int?     @map("file_size")
+  status      String   @default("pending") // pending, downloading, completed, failed
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("download_records")
+}
+
+// 配置表
+model Config {
+  name      String   @id
+  value     String
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("configs")
+}
+
+// 账号信息缓存
+model AccountCache {
+  secUserId String   @id @map("sec_user_id")
+  nickname  String
+  uid       String
+  avatar    String?
+  signature String?
+  data      String   @default("{}") // JSON string
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("account_cache")
+}
+
+// Cookie 管理
+model CookieStore {
+  id        String   @id @default(uuid())
+  platform  String // douyin or tiktok
+  cookie    String
+  isActive  Boolean  @default(true) @map("is_active")
+  expiresAt DateTime? @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("cookie_store")
+}
+
